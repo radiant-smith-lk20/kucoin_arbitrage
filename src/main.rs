@@ -12,10 +12,8 @@ use kucoin_rs::tokio::{
     time::{sleep, Duration},
 };
 
-use chrono::Local;
-use env_logger::Builder;
 use log::*;
-use std::io::Write;
+
 use std::sync::{Arc, Mutex};
 
 // custom shared structs
@@ -36,19 +34,7 @@ lazy_static! {
 #[tokio::main]
 async fn main() -> Result<(), failure::Error> {
     // provide logging format
-    Builder::new()
-        .format(|buf, record| {
-            writeln!(
-                buf,
-                "{} [{}]: {}",
-                Local::now().format("%m-%dT%H:%M:%S"),
-                record.level(),
-                record.args()
-            )
-        })
-        .filter(None, LevelFilter::Info)
-        .init();
-
+    kucoin_arbitrage::shared::log_init();
     info!("Hello world");
 
     let c = CONFIG.clone();
@@ -68,16 +54,16 @@ async fn main() -> Result<(), failure::Error> {
     // Generate a Vec<WSTopic> of desired subs.
     // Note they need to be public or private depending on the url
 
-    // TODO: auto generate the vector using config, first use BTC as MID, USDT as base
+    // TODO: link the list_ticker to here and subscribe for all the tickers with BTC/USDT (Triangle)
     let subs = vec![WSTopic::Ticker(vec![
         "ETH-BTC".to_string(),
         "BTC-USDT".to_string(),
         "ETH-USDT".to_string(),
     ])];
+
     /*
         each ticker is approx max 10 data points per second,
         its okay if there is duplicate in the pairs, but we can use a hashmap to manage the pairs
-
     */
 
     // Initalize your subscription and use await to unwrap the future
