@@ -89,7 +89,7 @@ fn report_status(
     Ok(())
 }
 
-use kucoin_arbitrage::shared::topic_to_ticker;
+use kucoin_arbitrage::strings::topic_to_ticker;
 
 async fn sync_tickers(
     mut ws: KucoinWebsocket,
