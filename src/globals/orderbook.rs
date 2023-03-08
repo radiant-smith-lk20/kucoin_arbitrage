@@ -29,20 +29,23 @@ pub struct BookData {
 }
 pub type PartialBook = HashMap<String, BookData>; //Symbols to BookData
 
+use kucoin_rs::tokio::sync::broadcast;
+
 lazy_static::lazy_static! {
     pub static ref ASKS: Arc<Mutex<PartialBook>> = Arc::new(Mutex::new(PartialBook::new()));
     pub static ref BIDS: Arc<Mutex<PartialBook>> = Arc::new(Mutex::new(PartialBook::new()));
+    pub static ref BROADCAST: Arc<Mutex<(broadcast::Sender<(String, BookData)>, broadcast::Receiver<(String, BookData)>)>> = Arc::new(Mutex::new(broadcast::channel(32))); //Each entry of partialbook
 }
 
 // cannot use get(), since PartialBook is not copy-able
 pub fn get_local_asks(symbol: &String) -> Option<BookData> {
-    let mut p =  ASKS.lock().unwrap();
+    let mut p = ASKS.lock().unwrap();
     let res = (*p).remove(symbol).clone();
     return res;
 }
 
 pub fn get_local_bids(symbol: &String) -> Option<BookData> {
-    let mut p =  ASKS.lock().unwrap();
+    let mut p = ASKS.lock().unwrap();
     let res = (*p).remove(symbol);
     return res;
 }
@@ -90,7 +93,6 @@ pub fn store_orderbook(symbol: String, orderbook: OrderBook) {
 //     let mut p = ORDERMAP.lock().unwrap();
 //     (*p).get(&symbol)
 // }
-
 
 pub fn print_changes(changes: Vec<Vec<String>>) {
     for change in changes.into_iter() {
